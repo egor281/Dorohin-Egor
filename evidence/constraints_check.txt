@@ -1,1 +1,25 @@
+================================================================
+ $ psql -h localhost -U postgres -d service_center_Dorokhin -e -f tests/01_constraints_check.sql
+================================================================
+SET search_path TO service_center, public;
+SET
 
+-- A03: Нарушение внешнего ключа (несуществующий клиент)
+INSERT INTO devices (client_id, kind, model, serial_no) VALUES (9999, 'Ноутбук', 'Тест', 'SN-9999');
+psql:tests/01_constraints_check.sql:15: ERROR:  insert or update on table "devices" violates foreign key constraint "devices_client_id_fkey"
+DETAIL:  Key (client_id)=(9999) is not present in table "clients".
+
+-- A04: Нарушение CHECK (неверный статус заказа)
+UPDATE orders SET status = 'в процессе' WHERE order_id = 1;
+psql:tests/01_constraints_check.sql:36: ERROR:  new row for relation "orders" violates check constraint "chk_orders_status"
+DETAIL:  Failing row contains (1, 1, 2, 2026-11-01, 2026-11-05, 2026-11-04, в процессе).
+
+-- A04: Нарушение UNIQUE (дубликат телефона)
+INSERT INTO clients (full_name, phone) VALUES ('Дубликат', '+79001110001');
+psql:tests/01_constraints_check.sql:32: ERROR:  duplicate key value violates unique constraint "clients_phone_key"
+DETAIL:  Key (phone)=(+79001110001) already exists.
+
+-- A04: Нарушение CHECK (завершенный заказ без даты)
+UPDATE orders SET status = 'завершён', completed_date = NULL WHERE order_id = 1;
+psql:tests/01_constraints_check.sql:40: ERROR:  new row for relation "orders" violates check constraint "chk_orders_completed"
+DETAIL:  Failing row contains (1, 1, 2, 2026-11-01, 2026-11-05, null, завершён).
