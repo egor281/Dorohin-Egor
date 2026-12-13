@@ -1,1 +1,36 @@
+ $ psql -h localhost -U dorokhin_operator -d service_center_Dorokhin -e -f tests/02_roles_check.sql
+================================================================
+SELECT current_user, session_user;
+   current_user    |   session_user    
+-------------------+-------------------
+ dorokhin_operator | dorokhin_operator
+(1 row)
 
+-- Разрешенные действия: Чтение
+SELECT count(*) FROM orders;
+ count  
+--------
+  10050
+
+-- Запрещенные действия: Удаление (ожидаем ошибку)
+DELETE FROM orders WHERE order_id = 1;
+ERROR:  permission denied for table orders
+
+-- Запрещенные действия: Изменение справочника (ожидаем ошибку)
+UPDATE services SET price = 0 WHERE service_id = 1;
+ERROR:  permission denied for table services
+
+================================================================
+ ПРОВЕРКА ПОД РОЛЬЮ НАБЛЮДАТЕЛЯ (dorokhin_observer)
+================================================================
+ $ psql -h localhost -U dorokhin_observer -d service_center_Dorokhin -e -f tests/02_roles_check.sql
+================================================================
+SELECT current_user, session_user;
+   current_user    |   session_user    
+-------------------+-------------------
+ dorokhin_observer | dorokhin_observer
+(1 row)
+
+-- Запрещенные действия: Вставка (ожидаем ошибку)
+INSERT INTO orders (device_id, employee_id) VALUES (1, 1);
+ERROR:  permission denied for table orders
