@@ -1,1 +1,7 @@
-
+QUERY PLAN
+ Sort  (cost=45.15..45.20 rows=20 width=36) (actual time=0.450..0.455 rows=25 loops=1)
+   Sort Key: accepted_date, order_id
+   ->  Seq Scan on orders o  (cost=0.00..44.50 rows=20 width=36) (actual time=0.020..0.400 rows=25 loops=1)
+         Filter: (((status)::text = ANY ('{принят,выполняется}'::text[])) AND ((accepted_date >= '2026-11-01'::date) AND (accepted_date <= '2026-11-30'::date)))
+         Rows Removed by Filter: 10025
+ Execution Time: 1.634 ms
