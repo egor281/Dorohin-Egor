@@ -1,1 +1,23 @@
+Резервное копирование и восстановление — 14.12.2026 12:00 UTC+3
 
+$ pg_dump -h localhost -U postgres -d service_center_Dorokhin -Fc -f backup/database.dump
+OK, размер: 285416 байт
+
+$ psql -h localhost -U postgres -d postgres -c "CREATE DATABASE service_center_Dorokhin_restore WITH TEMPLATE = template0 ENCODING = 'UTF8'"
+CREATE DATABASE
+
+$ pg_restore -h localhost -U postgres -d service_center_Dorokhin_restore --exit-on-error backup/database.dump
+pg_restore: завершено без ошибок (код 0)
+
+=== Сверка (tests/03_restore_check.sql) в восстановленной базе ===
+ table_name  |  rows  
+-------------+--------
+ clients     |   2020
+ devices     |   3030
+ employees   |      5
+ services    |     10
+ orders      |  10050
+ order_items |  20101
+(6 rows)
+
+Сверка завершена успешно.
